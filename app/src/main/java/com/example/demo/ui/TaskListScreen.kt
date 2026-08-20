@@ -2,7 +2,9 @@ package com.example.demo.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -14,7 +16,9 @@ import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -37,7 +41,9 @@ import com.example.demo.data.Task
 @Composable
 fun TaskListScreen(
     tasks: List<Task>,
+    importState: RemoteImportUiState,
     onAddClick: () -> Unit,
+    onImportClick: () -> Unit,
     onTaskCheckedChange: (Task) -> Unit,
     onDeleteConfirmed: (Task) -> Unit,
 ) {
@@ -51,22 +57,31 @@ fun TaskListScreen(
             }
         },
     ) { innerPadding ->
-        if (tasks.isEmpty()) {
-            EmptyTaskList(modifier = Modifier.padding(innerPadding))
-        } else {
-            LazyColumn(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding),
-                contentPadding = PaddingValues(vertical = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-                items(tasks, key = { it.id }) { task ->
-                    TaskListItem(
-                        task = task,
-                        onCheckedChange = { onTaskCheckedChange(task) },
-                        onDeleteClick = { taskPendingDeletion = task },
-                    )
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding),
+        ) {
+            NetworkImportAction(
+                state = importState,
+                onImportClick = onImportClick,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+            )
+            if (tasks.isEmpty()) {
+                EmptyTaskList(modifier = Modifier.weight(1f))
+            } else {
+                LazyColumn(
+                    modifier = Modifier.weight(1f),
+                    contentPadding = PaddingValues(vertical = 8.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    items(tasks, key = { it.id }) { task ->
+                        TaskListItem(
+                            task = task,
+                            onCheckedChange = { onTaskCheckedChange(task) },
+                            onDeleteClick = { taskPendingDeletion = task },
+                        )
+                    }
                 }
             }
         }
@@ -87,6 +102,33 @@ fun TaskListScreen(
                 TextButton(onClick = { taskPendingDeletion = null }) { Text("取消") }
             },
         )
+    }
+}
+
+@Composable
+private fun NetworkImportAction(
+    state: RemoteImportUiState,
+    onImportClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier = modifier.fillMaxWidth()) {
+        OutlinedButton(
+            onClick = onImportClick,
+            enabled = !state.isLoading,
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Text(if (state.isLoading) "正在请求网络…" else "从网络导入示例任务")
+        }
+        if (state.isLoading) {
+            LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+        }
+        state.message?.let { message ->
+            Text(
+                text = message,
+                modifier = Modifier.padding(top = 4.dp),
+                style = MaterialTheme.typography.bodySmall,
+            )
+        }
     }
 }
 
