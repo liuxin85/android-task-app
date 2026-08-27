@@ -1,9 +1,12 @@
 package com.example.demo.data
 
 import com.example.demo.data.network.TaskApiService
+import javax.inject.Inject
+import javax.inject.Singleton
 import kotlinx.coroutines.flow.Flow
 
-class TaskRepository(
+@Singleton
+class TaskRepository @Inject constructor(
     private val taskDao: TaskDao,
     private val taskApiService: TaskApiService,
 ) {

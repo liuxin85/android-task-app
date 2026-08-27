@@ -1,7 +1,6 @@
 package com.example.demo.ui
 
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.example.demo.data.Task
 import com.example.demo.data.TaskRepository
@@ -10,8 +9,13 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 
-class TaskViewModel(private val repository: TaskRepository) : ViewModel() {
+@HiltViewModel
+class TaskViewModel @Inject constructor(
+    private val repository: TaskRepository,
+) : ViewModel() {
     val tasks: StateFlow<List<Task>> = repository.observeTasks().stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5_000),
@@ -58,11 +62,3 @@ data class RemoteImportUiState(
     val isLoading: Boolean = false,
     val message: String? = null,
 )
-
-class TaskViewModelFactory(private val repository: TaskRepository) : ViewModelProvider.Factory {
-    @Suppress("UNCHECKED_CAST")
-    override fun <T : ViewModel> create(modelClass: Class<T>): T {
-        require(modelClass.isAssignableFrom(TaskViewModel::class.java))
-        return TaskViewModel(repository) as T
-    }
-}
